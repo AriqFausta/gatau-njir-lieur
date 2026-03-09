@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Settings — Admin MyCompany</title>
+    <link rel="stylesheet" href="css/admin.css" />
+  </head>
+  <body>
+    <div class="overlay" id="overlay"></div>
+
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-logo">
+        <a href="index.html" class="logo-text">My<span>Co.</span></a>
+        <div class="logo-sub">Admin Panel</div>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="nav-section-label">Overview</div>
+        <a class="nav-item" href="index.html"><span class="nav-icon">◈</span> Dashboard</a>
+        <div class="nav-section-label">Content</div>
+        <a class="nav-item" href="hero.html"><span class="nav-icon">◻</span> Hero</a>
+        <a class="nav-item" href="about.html"><span class="nav-icon">◌</span> About</a>
+        <a class="nav-item" href="services.html"><span class="nav-icon">◧</span> Services</a>
+        <a class="nav-item" href="portfolio.html"><span class="nav-icon">◱</span> Portfolio</a>
+        <a class="nav-item" href="contact-info.html"><span class="nav-icon">◎</span> Contact Info</a>
+        <div class="nav-section-label">Inbox</div>
+        <a class="nav-item" href="messages.html"><span class="nav-icon">✦</span> Messages<span class="nav-badge">3</span></a>
+        <div class="nav-section-label">System</div>
+        <a class="nav-item active" href="settings.html"><span class="nav-icon">◉</span> Settings</a>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="admin-profile">
+          <div class="admin-avatar">A</div>
+          <div class="admin-info">
+            <div class="admin-name">Administrator</div>
+            <div class="admin-role">Super Admin</div>
+          </div>
+        </div>
+        <button
+          onclick="
+            sessionStorage.removeItem('adminLoggedIn');
+            window.location.href = 'login.html';
+          "
+          style="
+            margin-top: 1rem;
+            width: 100%;
+            padding: 0.6rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.4);
+            border-radius: 4px;
+            cursor: pointer;
+            font-family: &quot;DM Sans&quot;, sans-serif;
+            font-size: 0.8rem;
+            transition: all 0.2s;
+          "
+        >
+          Logout
+        </button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div class="topbar-left">
+          <button class="hamburger-btn" id="hamburgerBtn"><span></span><span></span><span></span></button>
+          <div>
+            <div class="page-title">Settings</div>
+            <div class="breadcrumb">Admin <span>/ Settings</span></div>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <button class="topbar-btn">🔔<span class="notif-dot"></span></button>
+          <a href="../../index.html" class="view-site-btn">↗ View Site</a>
+        </div>
+      </div>
+
+      <div class="content page-enter">
+        <!-- Site Identity -->
+        <div class="settings-section">
+          <div class="settings-section-header">
+            <span class="settings-icon">◈</span>
+            <span class="settings-title">Site Identity</span>
+            <span class="settings-sub">Core branding info</span>
+          </div>
+          <div class="settings-body">
+            <div class="form-grid form-grid-2">
+              <div class="field-group">
+                <label>Site Name</label>
+                <input type="text" id="siteName" placeholder="MyCo" />
+                <div class="field-hint">Used for the logo abbreviation (first 4 chars)</div>
+              </div>
+              <div class="field-group">
+                <label>Site Title (Browser Tab)</label>
+                <input type="text" id="siteTitle" placeholder="MyCompany — Excellence in Every Detail" />
+              </div>
+              <div class="field-group">
+                <label>Tagline</label>
+                <input type="text" id="tagline" placeholder="Excellence in Every Detail" />
+              </div>
+              <div class="field-group">
+                <label>Footer Copyright</label>
+                <input type="text" id="footerCopy" placeholder="© 2026 MyCompany. All rights reserved." />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section Visibility -->
+        <div class="settings-section">
+          <div class="settings-section-header">
+            <span class="settings-icon">◉</span>
+            <span class="settings-title">Section Visibility</span>
+            <span class="settings-sub">Show/hide sections on the website</span>
+          </div>
+          <div class="settings-body">
+            <div class="toggle-row">
+              <div class="toggle-label">
+                <div class="tl">Hero Section</div>
+                <div class="ts">Main banner on homepage</div>
+              </div>
+              <label class="toggle"><input type="checkbox" id="showHero" checked /><span class="toggle-slider"></span></label>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-label">
+                <div class="tl">About Section</div>
+                <div class="ts">Company introduction</div>
+              </div>
+              <label class="toggle"><input type="checkbox" id="showAbout" checked /><span class="toggle-slider"></span></label>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-label">
+                <div class="tl">Services Section</div>
+                <div class="ts">What we offer</div>
+              </div>
+              <label class="toggle"><input type="checkbox" id="showServices" checked /><span class="toggle-slider"></span></label>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-label">
+                <div class="tl">Portfolio Section</div>
+                <div class="ts">Selected projects</div>
+              </div>
+              <label class="toggle"><input type="checkbox" id="showPortfolio" checked /><span class="toggle-slider"></span></label>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-label">
+                <div class="tl">Contact Section</div>
+                <div class="ts">Contact form & info</div>
+              </div>
+              <label class="toggle"><input type="checkbox" id="showContact" checked /><span class="toggle-slider"></span></label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Account -->
+        <div class="settings-section">
+          <div class="settings-section-header">
+            <span class="settings-icon">◌</span>
+            <span class="settings-title">Account</span>
+            <span class="settings-sub">Admin credentials</span>
+          </div>
+          <div class="settings-body">
+            <div class="form-grid form-grid-2">
+              <div class="field-group">
+                <label>Admin Name</label>
+                <input type="text" id="adminName" placeholder="Administrator" />
+              </div>
+              <div class="field-group">
+                <label>Admin Email</label>
+                <input type="email" id="adminEmail" placeholder="admin@mycompany.id" />
+              </div>
+              <div class="field-group">
+                <label>New Password</label>
+                <input type="password" id="newPassword" placeholder="Leave blank to keep current" />
+              </div>
+              <div class="field-group">
+                <label>Confirm Password</label>
+                <input type="password" id="confirmPassword" placeholder="Repeat new password" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 0.8rem">
+          <button class="btn btn-dark" id="saveAllBtn">Save All Settings</button>
+          <button class="btn btn-outline" id="discardBtn">Discard Changes</button>
+        </div>
+      </div>
+    </main>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script type="module">
+      import { initAdminPage, showToast, apiGet, apiPut } from "./js/admin.js";
+      initAdminPage();
+
+      async function load() {
+        try {
+          const s = await apiGet("/settings");
+          const d = Array.isArray(s) ? s[0] : s;
+          document.getElementById("siteName").value = d?.site_name || "";
+          document.getElementById("siteTitle").value = d?.site_title || "";
+          document.getElementById("tagline").value = d?.tagline || "";
+          document.getElementById("footerCopy").value = d?.footer_copy || "";
+          document.getElementById("showHero").checked = d?.show_hero !== false;
+          document.getElementById("showAbout").checked = d?.show_about !== false;
+          document.getElementById("showServices").checked = d?.show_services !== false;
+          document.getElementById("showPortfolio").checked = d?.show_portfolio !== false;
+          document.getElementById("showContact").checked = d?.show_contact !== false;
+          document.getElementById("adminName").value = d?.admin_name || "";
+          document.getElementById("adminEmail").value = d?.admin_email || "";
+        } catch {
+          showToast("Could not load settings", "error");
+        }
+      }
+
+      document.getElementById("saveAllBtn").addEventListener("click", async () => {
+        const newPw = document.getElementById("newPassword").value;
+        const confPw = document.getElementById("confirmPassword").value;
+        if (newPw && newPw !== confPw) {
+          showToast("Passwords do not match", "error");
+          return;
+        }
+        const btn = document.getElementById("saveAllBtn");
+        btn.textContent = "Saving...";
+        btn.disabled = true;
+        try {
+          const payload = {
+            site_name: document.getElementById("siteName").value,
+            site_title: document.getElementById("siteTitle").value,
+            tagline: document.getElementById("tagline").value,
+            footer_copy: document.getElementById("footerCopy").value,
+            show_hero: document.getElementById("showHero").checked,
+            show_about: document.getElementById("showAbout").checked,
+            show_services: document.getElementById("showServices").checked,
+            show_portfolio: document.getElementById("showPortfolio").checked,
+            show_contact: document.getElementById("showContact").checked,
+            admin_name: document.getElementById("adminName").value,
+            admin_email: document.getElementById("adminEmail").value,
+          };
+          if (newPw) payload.password = newPw;
+          await apiPut("/settings/1", payload);
+          showToast("Settings saved!");
+          document.getElementById("newPassword").value = "";
+          document.getElementById("confirmPassword").value = "";
+        } catch {
+          showToast("Failed to save settings", "error");
+        }
+        btn.textContent = "Save All Settings";
+        btn.disabled = false;
+      });
+
+      document.getElementById("discardBtn").addEventListener("click", load);
+
+      load();
+    </script>
+  </body>
+</html>

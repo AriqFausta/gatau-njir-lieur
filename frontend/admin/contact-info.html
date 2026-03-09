@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Contact Info — Admin MyCompany</title>
+    <link rel="stylesheet" href="css/admin.css" />
+    <style>
+      .field-error {
+        font-size: 0.72rem;
+        color: var(--danger);
+        margin-top: 0.25rem;
+        display: none;
+      }
+      .field-error.show {
+        display: block;
+      }
+      input.invalid {
+        border-color: var(--danger) !important;
+      }
+      input.valid {
+        border-color: var(--success) !important;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="overlay" id="overlay"></div>
+
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-logo">
+        <a href="index.html" class="logo-text">My<span>Co.</span></a>
+        <div class="logo-sub">Admin Panel</div>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="nav-section-label">Overview</div>
+        <a class="nav-item" href="index.html"><span class="nav-icon">◈</span> Dashboard</a>
+        <div class="nav-section-label">Content</div>
+        <a class="nav-item" href="hero.html"><span class="nav-icon">◻</span> Hero</a>
+        <a class="nav-item" href="about.html"><span class="nav-icon">◌</span> About</a>
+        <a class="nav-item" href="services.html"><span class="nav-icon">◧</span> Services</a>
+        <a class="nav-item" href="portfolio.html"><span class="nav-icon">◱</span> Portfolio</a>
+        <a class="nav-item active" href="contact-info.html"><span class="nav-icon">◎</span> Contact Info</a>
+        <div class="nav-section-label">Inbox</div>
+        <a class="nav-item" href="messages.html"><span class="nav-icon">✦</span> Messages<span class="nav-badge">3</span></a>
+        <div class="nav-section-label">System</div>
+        <a class="nav-item" href="settings.html"><span class="nav-icon">◉</span> Settings</a>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="admin-profile">
+          <div class="admin-avatar">A</div>
+          <div class="admin-info">
+            <div class="admin-name">Administrator</div>
+            <div class="admin-role">Super Admin</div>
+          </div>
+        </div>
+        <button
+          onclick="
+            sessionStorage.removeItem('adminLoggedIn');
+            window.location.href = 'login.html';
+          "
+          style="
+            margin-top: 1rem;
+            width: 100%;
+            padding: 0.6rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.4);
+            border-radius: 4px;
+            cursor: pointer;
+            font-family: &quot;DM Sans&quot;, sans-serif;
+            font-size: 0.8rem;
+            transition: all 0.2s;
+          "
+        >
+          Logout
+        </button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div class="topbar-left">
+          <button class="hamburger-btn" id="hamburgerBtn"><span></span><span></span><span></span></button>
+          <div>
+            <div class="page-title">Contact Info</div>
+            <div class="breadcrumb">Admin <span>/ Contact Info</span></div>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <button class="topbar-btn">🔔<span class="notif-dot"></span></button>
+          <a href="../index.html" class="view-site-btn">↗ View Site</a>
+        </div>
+      </div>
+
+      <div class="content page-enter">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Contact Details</div>
+            <span class="text-muted text-sm">Displayed on homepage contact section</span>
+          </div>
+          <div class="card-body">
+            <div class="form-grid">
+              <div class="field-group">
+                <label>Office Address</label>
+                <input type="text" id="officeAddress" placeholder="Jl. Sudirman No. 1, Jakarta Pusat" />
+                <div class="field-hint">Max 100 characters.</div>
+                <div class="field-error" id="officeAddressError"></div>
+              </div>
+
+              <div class="field-group">
+                <label>Email Address</label>
+                <input type="email" id="contactEmail" placeholder="hello@mycompany.id" />
+                <div class="field-hint">Must be a valid email address.</div>
+                <div class="field-error" id="contactEmailError"></div>
+              </div>
+
+              <div class="field-group">
+                <label>Phone Number</label>
+                <input type="tel" id="contactPhone" placeholder="+62 21 5500 1234" />
+                <div class="field-hint">Include country code. e.g. +62 21 5500 1234</div>
+                <div class="field-error" id="contactPhoneError"></div>
+              </div>
+            </div>
+            <div class="form-actions">
+              <button class="btn btn-dark" id="saveBtn">Save Changes</button>
+              <button class="btn btn-outline" id="resetBtn">Reset</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script type="module">
+      import { initAdminPage, showToast, apiGet, apiPut } from "./js/admin.js";
+      initAdminPage();
+
+      const rules = {
+        officeAddress: {
+          label: "Office Address",
+          min: 5,
+          max: 100,
+        },
+        contactEmail: {
+          label: "Email Address",
+          pattern: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+          patternMsg: "Please enter a valid email address.",
+        },
+        contactPhone: {
+          label: "Phone Number",
+          pattern: /^[+\d\s\-().]{6,20}$/,
+          patternMsg: "Please enter a valid phone number.",
+        },
+      };
+
+      // Clear error on input
+      Object.keys(rules).forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener("input", () => clearError(id));
+      });
+
+      function clearError(id) {
+        const el = document.getElementById(id);
+        const err = document.getElementById(id + "Error");
+        if (el) el.classList.remove("invalid", "valid");
+        if (err) {
+          err.textContent = "";
+          err.classList.remove("show");
+        }
+      }
+
+      function validate() {
+        let valid = true;
+        Object.entries(rules).forEach(([id, rule]) => {
+          const el = document.getElementById(id);
+          const err = document.getElementById(id + "Error");
+          if (!el) return;
+          const val = el.value.trim();
+          let msg = "";
+
+          if (!val) {
+            msg = rule.label + " is required.";
+          } else if (rule.min && val.length < rule.min) {
+            msg = rule.label + " must be at least " + rule.min + " characters.";
+          } else if (rule.max && val.length > rule.max) {
+            msg = rule.label + " must be under " + rule.max + " characters.";
+          } else if (rule.pattern && !rule.pattern.test(val)) {
+            msg = rule.patternMsg;
+          }
+
+          if (msg) {
+            el.classList.add("invalid");
+            el.classList.remove("valid");
+            if (err) {
+              err.textContent = msg;
+              err.classList.add("show");
+            }
+            valid = false;
+          } else {
+            el.classList.add("valid");
+            el.classList.remove("invalid");
+            if (err) err.classList.remove("show");
+          }
+        });
+        return valid;
+      }
+
+      async function load() {
+        try {
+          const data = await apiGet("/contact-info");
+          const d = Array.isArray(data) ? data[0] : data;
+          document.getElementById("officeAddress").value = d?.address || "";
+          document.getElementById("contactEmail").value = d?.email || "";
+          document.getElementById("contactPhone").value = d?.phone || "";
+          Object.keys(rules).forEach((id) => clearError(id));
+        } catch {
+          showToast("Could not load contact info", "error");
+        }
+      }
+
+      document.getElementById("saveBtn").addEventListener("click", async () => {
+        if (!validate()) {
+          showToast("Please fix the errors before saving", "error");
+          return;
+        }
+        const btn = document.getElementById("saveBtn");
+        btn.textContent = "Saving...";
+        btn.disabled = true;
+        try {
+          await apiPut("/contact-info/1", {
+            address: document.getElementById("officeAddress").value.trim(),
+            email: document.getElementById("contactEmail").value.trim(),
+            phone: document.getElementById("contactPhone").value.trim(),
+          });
+          showToast("Contact info saved successfully!");
+          Object.keys(rules).forEach((id) => clearError(id));
+        } catch (err) {
+          showToast("Failed to save: " + err.message, "error");
+        }
+        btn.textContent = "Save Changes";
+        btn.disabled = false;
+      });
+
+      document.getElementById("resetBtn").addEventListener("click", load);
+      load();
+    </script>
+  </body>
+</html>

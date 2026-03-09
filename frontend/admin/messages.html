@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Messages — Admin MyCompany</title>
+    <link rel="stylesheet" href="css/admin.css" />
+    <style>
+      .msg-item {
+        display: flex;
+        gap: 1rem;
+        align-items: flex-start;
+        padding: 1rem 1.8rem;
+        border-bottom: 1px solid var(--gray-border);
+        transition: background 0.15s;
+        cursor: pointer;
+      }
+      .msg-item:last-child {
+        border-bottom: none;
+      }
+      .msg-item:hover {
+        background: var(--gray-bg);
+      }
+      .msg-item.unread {
+        background: rgba(0, 0, 0, 0.015);
+      }
+      .unread-dot {
+        width: 7px;
+        height: 7px;
+        background: var(--black);
+        border-radius: 50%;
+        margin-top: 0.7rem;
+        flex-shrink: 0;
+      }
+      .unread-placeholder {
+        width: 7px;
+        flex-shrink: 0;
+      }
+      .msg-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 4px;
+        background: var(--gray-dark);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: "Playfair Display", serif;
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: var(--accent);
+        flex-shrink: 0;
+      }
+      .msg-avatar.read {
+        background: var(--gray-bg);
+        color: var(--gray-mid);
+      }
+      .msg-body {
+        flex: 1;
+        min-width: 0;
+      }
+      .msg-from {
+        font-size: 0.9rem;
+        font-weight: 500;
+        color: var(--black);
+      }
+      .msg-from.read {
+        font-weight: 400;
+      }
+      .msg-email {
+        font-size: 0.78rem;
+        color: var(--gray-light);
+      }
+      .msg-preview {
+        font-size: 0.82rem;
+        color: var(--gray-mid);
+        margin-top: 0.25rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .msg-time {
+        font-size: 0.72rem;
+        color: var(--gray-light);
+        white-space: nowrap;
+        padding-top: 0.15rem;
+      }
+      .inbox-actions {
+        display: flex;
+        gap: 0.6rem;
+        align-items: center;
+      }
+      .filter-btn {
+        padding: 0.4rem 0.9rem;
+        border-radius: 100px;
+        font-size: 0.78rem;
+        border: 1px solid var(--gray-border);
+        background: var(--white);
+        cursor: pointer;
+        font-family: "DM Sans", sans-serif;
+        transition: all 0.15s;
+      }
+      .filter-btn.active,
+      .filter-btn:hover {
+        background: var(--black);
+        color: var(--white);
+        border-color: var(--black);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="overlay" id="overlay"></div>
+
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-logo">
+        <a href="index.html" class="logo-text">My<span>Co.</span></a>
+        <div class="logo-sub">Admin Panel</div>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="nav-section-label">Overview</div>
+        <a class="nav-item" href="index.html"><span class="nav-icon">◈</span> Dashboard</a>
+        <div class="nav-section-label">Content</div>
+        <a class="nav-item" href="hero.html"><span class="nav-icon">◻</span> Hero</a>
+        <a class="nav-item" href="about.html"><span class="nav-icon">◌</span> About</a>
+        <a class="nav-item" href="services.html"><span class="nav-icon">◧</span> Services</a>
+        <a class="nav-item" href="portfolio.html"><span class="nav-icon">◱</span> Portfolio</a>
+        <a class="nav-item" href="contact-info.html"><span class="nav-icon">◎</span> Contact Info</a>
+        <div class="nav-section-label">Inbox</div>
+        <a class="nav-item active" href="messages.html"><span class="nav-icon">✦</span> Messages<span class="nav-badge" id="sidebarBadge">—</span></a>
+        <div class="nav-section-label">System</div>
+        <a class="nav-item" href="settings.html"><span class="nav-icon">◉</span> Settings</a>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="admin-profile">
+          <div class="admin-avatar">A</div>
+          <div class="admin-info">
+            <div class="admin-name">Administrator</div>
+            <div class="admin-role">Super Admin</div>
+          </div>
+        </div>
+        <button
+          onclick="
+            sessionStorage.removeItem('adminLoggedIn');
+            window.location.href = 'login.html';
+          "
+          style="
+            margin-top: 1rem;
+            width: 100%;
+            padding: 0.6rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.4);
+            border-radius: 4px;
+            cursor: pointer;
+            font-family: &quot;DM Sans&quot;, sans-serif;
+            font-size: 0.8rem;
+            transition: all 0.2s;
+          "
+        >
+          Logout
+        </button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div class="topbar-left">
+          <button class="hamburger-btn" id="hamburgerBtn"><span></span><span></span><span></span></button>
+          <div>
+            <div class="page-title">Messages</div>
+            <div class="breadcrumb">Admin <span>/ Messages</span></div>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <button class="topbar-btn">🔔<span class="notif-dot"></span></button>
+          <a href="../index.html" class="view-site-btn">↗ View Site</a>
+        </div>
+      </div>
+
+      <div class="content page-enter">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Inbox</div>
+            <div class="inbox-actions">
+              <button class="filter-btn active" id="filterAll">All</button>
+              <button class="filter-btn" id="filterUnread">Unread</button>
+              <button class="btn btn-outline btn-sm" id="markAllBtn">Mark all read</button>
+            </div>
+          </div>
+          <div id="messageList">
+            <div style="text-align: center; padding: 3rem; color: var(--gray-light)">Loading messages...</div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Message Detail Modal -->
+    <div class="modal" id="msgModal">
+      <div class="modal-box">
+        <div class="modal-header">
+          <div class="modal-title" id="msgModalTitle">Message</div>
+          <button class="modal-close" data-modal-close="msgModal">×</button>
+        </div>
+        <div class="modal-body">
+          <div style="display: flex; align-items: center; gap: 0.8rem; margin-bottom: 1.5rem">
+            <div class="msg-avatar" id="msgModalAvatar" style="background: var(--gray-dark); color: var(--accent)">—</div>
+            <div>
+              <div style="font-size: 0.9rem; font-weight: 500" id="msgModalName">—</div>
+              <div style="font-size: 0.78rem; color: var(--gray-light)" id="msgModalMeta">—</div>
+            </div>
+          </div>
+          <div style="background: var(--gray-bg); border-radius: 4px; padding: 1.2rem; font-size: 0.9rem; line-height: 1.75; color: var(--gray-mid)" id="msgModalBody">—</div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-danger" id="deleteMsgBtn">Delete</button>
+          <button class="btn btn-outline" data-modal-close="msgModal">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script type="module">
+      import { initAdminPage, showToast, apiGet, apiDelete, openModal, closeModal } from "./js/admin.js";
+      initAdminPage();
+
+      let messages = [];
+      let viewingId = null;
+      let filterMode = "all";
+
+      async function load() {
+        try {
+          messages = await apiGet("/contact");
+          render();
+          updateBadge();
+        } catch {
+          showToast("Could not load messages", "error");
+        }
+      }
+
+      function updateBadge() {
+        const unread = messages.filter((m) => !m.read).length;
+        document.getElementById("sidebarBadge").textContent = unread || "0";
+      }
+
+      function render() {
+        const list = document.getElementById("messageList");
+        const filtered = filterMode === "unread" ? messages.filter((m) => !m.read) : messages;
+        if (!filtered.length) {
+          list.innerHTML = `<div style="text-align:center;padding:3rem;color:var(--gray-light)">${filterMode === "unread" ? "No unread messages" : "No messages yet"}</div>`;
+          return;
+        }
+        list.innerHTML = filtered
+          .map(
+            (m) => `
+      <div class="msg-item ${!m.read ? "unread" : ""}" onclick="viewMessage(${m.id})">
+        ${!m.read ? '<div class="unread-dot"></div>' : '<div class="unread-placeholder"></div>'}
+        <div class="msg-avatar ${m.read ? "read" : ""}">${(m.name || "?")[0].toUpperCase()}</div>
+        <div class="msg-body">
+          <div class="msg-from ${m.read ? "read" : ""}">${m.name || "Unknown"} <span class="msg-email">— ${m.email || ""}</span></div>
+          <div class="msg-preview">${m.message || ""}</div>
+        </div>
+        <div class="msg-time">${formatTime(m.created_at)}</div>
+      </div>
+    `,
+          )
+          .join("");
+      }
+
+      function formatTime(dt) {
+        if (!dt) return "—";
+        const d = new Date(dt);
+        const now = new Date();
+        const diff = (now - d) / 1000;
+        if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
+        if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
+        return `${Math.floor(diff / 86400)}d ago`;
+      }
+
+      window.viewMessage = (id) => {
+        const m = messages.find((x) => x.id === id);
+        if (!m) return;
+        viewingId = id;
+        m.read = true;
+        document.getElementById("msgModalTitle").textContent = `Message from ${m.name}`;
+        document.getElementById("msgModalAvatar").textContent = (m.name || "?")[0].toUpperCase();
+        document.getElementById("msgModalName").textContent = m.name || "—";
+        document.getElementById("msgModalMeta").textContent = `${m.email || ""} · ${formatTime(m.created_at)}`;
+        document.getElementById("msgModalBody").textContent = m.message || "—";
+        openModal("msgModal");
+        render();
+        updateBadge();
+      };
+
+      document.getElementById("deleteMsgBtn").addEventListener("click", async () => {
+        if (!viewingId || !confirm("Delete this message?")) return;
+        try {
+          await apiDelete(`/contact/${viewingId}`);
+          messages = messages.filter((m) => m.id !== viewingId);
+          closeModal("msgModal");
+          render();
+          updateBadge();
+          showToast("Message deleted");
+        } catch {
+          showToast("Failed to delete", "error");
+        }
+      });
+
+      document.getElementById("markAllBtn").addEventListener("click", () => {
+        messages.forEach((m) => (m.read = true));
+        render();
+        updateBadge();
+        showToast("All marked as read");
+      });
+
+      document.getElementById("filterAll").addEventListener("click", () => {
+        filterMode = "all";
+        document.getElementById("filterAll").classList.add("active");
+        document.getElementById("filterUnread").classList.remove("active");
+        render();
+      });
+      document.getElementById("filterUnread").addEventListener("click", () => {
+        filterMode = "unread";
+        document.getElementById("filterUnread").classList.add("active");
+        document.getElementById("filterAll").classList.remove("active");
+        render();
+      });
+
+      load();
+    </script>
+  </body>
+</html>

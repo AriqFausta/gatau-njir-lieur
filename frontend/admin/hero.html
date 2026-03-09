@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hero — Admin MyCompany</title>
+    <link rel="stylesheet" href="css/admin.css" />
+  </head>
+  <body>
+    <div class="overlay" id="overlay"></div>
+
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-logo">
+        <a href="index.html" class="logo-text">My<span>Co.</span></a>
+        <div class="logo-sub">Admin Panel</div>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="nav-section-label">Overview</div>
+        <a class="nav-item" href="index.html"><span class="nav-icon">◈</span> Dashboard</a>
+        <div class="nav-section-label">Content</div>
+        <a class="nav-item active" href="hero.html"><span class="nav-icon">◻</span> Hero</a>
+        <a class="nav-item" href="about.html"><span class="nav-icon">◌</span> About</a>
+        <a class="nav-item" href="services.html"><span class="nav-icon">◧</span> Services</a>
+        <a class="nav-item" href="portfolio.html"><span class="nav-icon">◱</span> Portfolio</a>
+        <a class="nav-item" href="contact-info.html"><span class="nav-icon">◎</span> Contact Info</a>
+        <div class="nav-section-label">Inbox</div>
+        <a class="nav-item" href="messages.html"><span class="nav-icon">✦</span> Messages<span class="nav-badge">3</span></a>
+        <div class="nav-section-label">System</div>
+        <a class="nav-item" href="settings.html"><span class="nav-icon">◉</span> Settings</a>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="admin-profile">
+          <div class="admin-avatar">A</div>
+          <div class="admin-info">
+            <div class="admin-name">Administrator</div>
+            <div class="admin-role">Super Admin</div>
+          </div>
+        </div>
+        <button
+          onclick="
+            sessionStorage.removeItem('adminLoggedIn');
+            window.location.href = 'login.html';
+          "
+          style="
+            margin-top: 1rem;
+            width: 100%;
+            padding: 0.6rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.4);
+            border-radius: 4px;
+            cursor: pointer;
+            font-family: &quot;DM Sans&quot;, sans-serif;
+            font-size: 0.8rem;
+            transition: all 0.2s;
+          "
+        >
+          Logout
+        </button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div class="topbar-left">
+          <button class="hamburger-btn" id="hamburgerBtn"><span></span><span></span><span></span></button>
+          <div>
+            <div class="page-title">Hero Section</div>
+            <div class="breadcrumb">Admin <span>/ Hero</span></div>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <button class="topbar-btn">🔔<span class="notif-dot"></span></button>
+          <a href="../index.html" class="view-site-btn">↗ View Site</a>
+        </div>
+      </div>
+
+      <div class="content page-enter">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Hero Content</div>
+            <span class="text-muted text-sm">Displayed on homepage banner</span>
+          </div>
+          <div class="card-body">
+            <div class="form-grid">
+              <div class="field-group">
+                <label>Headline Title</label>
+                <input type="text" id="heroTitle" placeholder="e.g. We Build Digital Experiences" />
+              </div>
+              <div class="field-group">
+                <label>Description</label>
+                <textarea id="heroDescription" placeholder="Short subtitle paragraph..."></textarea>
+              </div>
+              <div class="field-group">
+                <label>Tagline (Est. 2015 · Jakarta, Indonesia)</label>
+                <input type="text" id="heroTagline" placeholder="e.g. Est. 2015 · Jakarta, Indonesia" />
+              </div>
+            </div>
+
+            <hr class="divider" />
+            <div class="text-xs text-muted" style="margin-bottom: 1rem">Hero Statistics</div>
+            <div class="form-grid form-grid-2">
+              <div class="field-group"><label>Years Experience</label><input type="text" id="stat1val" placeholder="10+" /></div>
+              <div class="field-group"><label>Projects Done</label><input type="text" id="stat2val" placeholder="200+" /></div>
+              <div class="field-group"><label>Client Satisfaction</label><input type="text" id="stat3val" placeholder="98%" /></div>
+            </div>
+
+            <div class="form-actions">
+              <button class="btn btn-dark" id="saveBtn">Save Changes</button>
+              <button class="btn btn-outline" id="resetBtn">Reset</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script type="module">
+      import { initAdminPage, showToast, apiGet, apiPut } from "./js/admin.js";
+      initAdminPage();
+
+      let original = {};
+
+      // ─── VALIDASI RULES ───
+      const rules = {
+        heroTitle: {
+          label: "Headline Title",
+          minLength: 5,
+          maxLength: 60,
+          hint: "5–60 karakter. Contoh: We Build Digital Experiences",
+        },
+        heroDescription: {
+          label: "Description",
+          minLength: 20,
+          maxLength: 160,
+          hint: "20–160 karakter. Satu kalimat singkat yang menjelaskan bisnis.",
+        },
+        heroTagline: {
+          label: "Tagline",
+          maxLength: 50,
+          pattern: /^.{0,50}$/,
+          hint: "Maks 50 karakter. Contoh: Est. 2015 · Jakarta, Indonesia",
+        },
+        stat1val: {
+          label: "Years Experience",
+          pattern: /^\d{1,3}\+?$/,
+          hint: "Format angka, boleh pakai +. Contoh: 10+",
+        },
+        stat2val: {
+          label: "Projects Done",
+          pattern: /^\d{1,4}\+?$/,
+          hint: "Format angka, boleh pakai +. Contoh: 200+",
+        },
+        stat3val: {
+          label: "Client Satisfaction",
+          pattern: /^\d{1,3}%$/,
+          hint: "Format angka diakhiri %. Contoh: 98%",
+        },
+      };
+
+      // ─── RENDER HINTS ───
+      function renderHints() {
+        Object.entries(rules).forEach(([id, rule]) => {
+          const field = document.getElementById(id);
+          if (!field) return;
+          const wrapper = field.closest(".field-group");
+
+          // Tambah hint text
+          if (!wrapper.querySelector(".field-hint")) {
+            const hint = document.createElement("div");
+            hint.className = "field-hint";
+            hint.textContent = rule.hint;
+            wrapper.appendChild(hint);
+          }
+
+          // Tambah counter kalau ada maxLength
+          if (rule.maxLength) {
+            const counter = document.createElement("div");
+            counter.className = "field-hint char-counter";
+            counter.id = `${id}Counter`;
+            wrapper.appendChild(counter);
+            updateCounter(field, rule.maxLength);
+            field.addEventListener("input", () => updateCounter(field, rule.maxLength));
+          }
+        });
+      }
+
+      function updateCounter(field, max) {
+        const counter = document.getElementById(`${field.id}Counter`);
+        if (!counter) return;
+        const len = field.value.length;
+        counter.textContent = `${len} / ${max}`;
+        counter.style.color = len > max ? "#d32f2f" : len > max * 0.85 ? "#e6a817" : "#999";
+      }
+
+      // ─── VALIDASI ───
+      function validate() {
+        let valid = true;
+
+        Object.entries(rules).forEach(([id, rule]) => {
+          const field = document.getElementById(id);
+          const wrapper = field.closest(".field-group");
+          const val = field.value.trim();
+          let error = "";
+
+          if (!val) {
+            error = `${rule.label} tidak boleh kosong.`;
+          } else if (rule.minLength && val.length < rule.minLength) {
+            error = `Minimal ${rule.minLength} karakter.`;
+          } else if (rule.maxLength && val.length > rule.maxLength) {
+            error = `Maksimal ${rule.maxLength} karakter.`;
+          } else if (rule.pattern && !rule.pattern.test(val)) {
+            error = `Format tidak valid. ${rule.hint}`;
+          }
+
+          // Tampilkan atau hapus error
+          let errEl = wrapper.querySelector(".field-error");
+          if (error) {
+            if (!errEl) {
+              errEl = document.createElement("div");
+              errEl.className = "field-error";
+              wrapper.appendChild(errEl);
+            }
+            errEl.textContent = error;
+            field.style.borderColor = "#d32f2f";
+            valid = false;
+          } else {
+            if (errEl) errEl.remove();
+            field.style.borderColor = "#4caf7d";
+          }
+        });
+
+        return valid;
+      }
+
+      // Reset border saat user mulai edit
+      Object.keys(rules).forEach((id) => {
+        const field = document.getElementById(id);
+        if (field) {
+          field.addEventListener("input", () => {
+            field.style.borderColor = "";
+            const wrapper = field.closest(".field-group");
+            const errEl = wrapper.querySelector(".field-error");
+            if (errEl) errEl.remove();
+          });
+        }
+      });
+
+      // ─── LOAD ───
+      async function load() {
+        try {
+          const data = await apiGet("/home");
+          const hero = Array.isArray(data) ? data[0] : data;
+          original = hero || {};
+          document.getElementById("heroTitle").value = hero?.title || "";
+          document.getElementById("heroDescription").value = hero?.description || "";
+          document.getElementById("heroTagline").value = hero?.tagline || "";
+          document.getElementById("stat1val").value = hero?.years_experience || "";
+          document.getElementById("stat2val").value = hero?.projects_done || "";
+          document.getElementById("stat3val").value = hero?.client_satisfaction || "";
+
+          // Update counter setelah load
+          Object.entries(rules).forEach(([id, rule]) => {
+            if (rule.maxLength) updateCounter(document.getElementById(id), rule.maxLength);
+          });
+        } catch {
+          showToast("Could not load hero data", "error");
+        }
+      }
+
+      // ─── SAVE ───
+      document.getElementById("saveBtn").addEventListener("click", async () => {
+        if (!validate()) {
+          showToast("Periksa kembali isian form", "error");
+          return;
+        }
+
+        const btn = document.getElementById("saveBtn");
+        btn.textContent = "Saving...";
+        btn.disabled = true;
+
+        try {
+          const payload = {
+            title: document.getElementById("heroTitle").value.trim(),
+            description: document.getElementById("heroDescription").value.trim(),
+            tagline: document.getElementById("heroTagline").value.trim(),
+            years_experience: document.getElementById("stat1val").value.trim(),
+            projects_done: document.getElementById("stat2val").value.trim(),
+            client_satisfaction: document.getElementById("stat3val").value.trim(),
+          };
+          await apiPut("/home/1", payload);
+          showToast("Hero section saved!");
+
+          // Reset border hijau setelah save
+          Object.keys(rules).forEach((id) => {
+            document.getElementById(id).style.borderColor = "";
+          });
+        } catch (err) {
+          showToast("Failed to save: " + err.message, "error");
+        }
+
+        btn.textContent = "Save Changes";
+        btn.disabled = false;
+      });
+
+      document.getElementById("resetBtn").addEventListener("click", load);
+
+      renderHints();
+      load();
+    </script>
+  </body>
+</html>

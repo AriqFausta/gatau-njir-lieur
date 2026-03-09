@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Login — MyCompany</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --black: #0a0a0a;
+        --dark: #141414;
+        --gray-dark: #2a2a2a;
+        --gray-mid: #555;
+        --gray-light: #999;
+        --gray-border: #e0e0e0;
+        --gray-bg: #f5f5f5;
+        --white: #ffffff;
+        --accent: #c8c8c8;
+        --danger: #d32f2f;
+        --success: #4caf7d;
+      }
+
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+
+      body {
+        font-family: "DM Sans", sans-serif;
+        background: var(--black);
+        color: var(--white);
+        min-height: 100vh;
+        display: flex;
+        overflow: hidden;
+      }
+
+      /* ─── LEFT PANEL ─── */
+      .left-panel {
+        flex: 1;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 3rem;
+        overflow: hidden;
+      }
+
+      .left-panel::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background-image:
+          linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+        background-size: 80px 80px;
+      }
+
+      .bg-text {
+        position: absolute;
+        bottom: -2rem;
+        left: -1rem;
+        font-family: "Playfair Display", serif;
+        font-size: clamp(6rem, 15vw, 16rem);
+        font-weight: 900;
+        color: rgba(255,255,255,0.03);
+        line-height: 1;
+        pointer-events: none;
+        letter-spacing: -0.05em;
+        white-space: nowrap;
+      }
+
+      .left-logo {
+        position: relative;
+        z-index: 2;
+        font-family: "Playfair Display", serif;
+        font-size: 1.8rem;
+        font-weight: 900;
+        color: var(--white);
+        letter-spacing: -0.02em;
+        animation: fadeUp 0.8s ease both;
+      }
+
+      .left-logo span { color: var(--accent); }
+
+      .left-content {
+        position: relative;
+        z-index: 2;
+        animation: fadeUp 0.8s 0.2s ease both;
+      }
+
+      .left-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: rgba(255,255,255,0.06);
+        border: 1px solid rgba(255,255,255,0.12);
+        color: var(--accent);
+        padding: 0.4rem 1rem;
+        border-radius: 100px;
+        font-size: 0.75rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        margin-bottom: 1.5rem;
+      }
+
+      .left-tag::before {
+        content: "";
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--accent);
+      }
+
+      .left-title {
+        font-family: "Playfair Display", serif;
+        font-size: clamp(2rem, 3.5vw, 3rem);
+        font-weight: 900;
+        line-height: 1.1;
+        letter-spacing: -0.03em;
+        margin-bottom: 1rem;
+      }
+
+      .left-title em {
+        font-style: italic;
+        color: var(--accent);
+      }
+
+      .left-desc {
+        color: rgba(255,255,255,0.4);
+        font-size: 0.95rem;
+        line-height: 1.7;
+        font-weight: 300;
+        max-width: 380px;
+      }
+
+      .left-footer {
+        position: relative;
+        z-index: 2;
+        font-size: 0.75rem;
+        color: rgba(255,255,255,0.2);
+        letter-spacing: 0.06em;
+        animation: fadeUp 0.8s 0.4s ease both;
+      }
+
+      /* ─── RIGHT PANEL ─── */
+      .right-panel {
+        width: 480px;
+        flex-shrink: 0;
+        background: var(--white);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 3rem;
+        position: relative;
+      }
+
+      .login-box {
+        width: 100%;
+        max-width: 360px;
+        animation: fadeUp 0.8s 0.1s ease both;
+      }
+
+      .login-header {
+        margin-bottom: 2.5rem;
+      }
+
+      .login-eyebrow {
+        font-size: 0.72rem;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--gray-light);
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+      }
+
+      .login-eyebrow::before {
+        content: "";
+        display: block;
+        width: 24px;
+        height: 1px;
+        background: var(--gray-light);
+      }
+
+      .login-title {
+        font-family: "Playfair Display", serif;
+        font-size: 2rem;
+        font-weight: 900;
+        color: var(--black);
+        letter-spacing: -0.03em;
+        line-height: 1.1;
+      }
+
+      .login-subtitle {
+        margin-top: 0.5rem;
+        font-size: 0.88rem;
+        color: var(--gray-mid);
+        font-weight: 300;
+      }
+
+      /* ─── FORM ─── */
+      .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.4rem;
+        margin-bottom: 1.2rem;
+      }
+
+      .form-group label {
+        font-size: 0.72rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--gray-mid);
+        font-weight: 500;
+      }
+
+      .input-wrap {
+        position: relative;
+      }
+
+      .form-group input {
+        width: 100%;
+        padding: 0.9rem 1.1rem;
+        border: 1px solid var(--gray-border);
+        border-radius: 4px;
+        font-family: "DM Sans", sans-serif;
+        font-size: 0.95rem;
+        color: var(--black);
+        background: var(--gray-bg);
+        transition: all 0.25s ease;
+        outline: none;
+      }
+
+      .form-group input:focus {
+        border-color: var(--black);
+        background: var(--white);
+        box-shadow: 0 0 0 3px rgba(0,0,0,0.06);
+      }
+
+      .form-group input.error {
+        border-color: var(--danger);
+        background: #fff5f5;
+      }
+
+      .form-group input.error:focus {
+        box-shadow: 0 0 0 3px rgba(211,47,47,0.08);
+      }
+
+      .toggle-pass {
+        position: absolute;
+        right: 1rem;
+        top: 50%;
+        transform: translateY(-50%);
+        background: none;
+        border: none;
+        cursor: pointer;
+        font-size: 1rem;
+        color: var(--gray-light);
+        padding: 0;
+        transition: color 0.2s;
+      }
+
+      .toggle-pass:hover { color: var(--black); }
+
+      .field-error {
+        font-size: 0.72rem;
+        color: var(--danger);
+        margin-top: 0.2rem;
+        display: none;
+      }
+
+      .field-error.show { display: block; }
+
+      /* ─── ALERT ─── */
+      .login-alert {
+        padding: 0.85rem 1rem;
+        border-radius: 4px;
+        font-size: 0.85rem;
+        margin-bottom: 1.2rem;
+        display: none;
+        align-items: center;
+        gap: 0.6rem;
+      }
+
+      .login-alert.show { display: flex; }
+
+      .login-alert.error {
+        background: #fff0f0;
+        border: 1px solid rgba(211,47,47,0.2);
+        color: var(--danger);
+      }
+
+      .login-alert.success {
+        background: #f0fff7;
+        border: 1px solid rgba(76,175,125,0.2);
+        color: var(--success);
+      }
+
+      /* ─── SUBMIT BUTTON ─── */
+      .login-btn {
+        width: 100%;
+        padding: 1rem;
+        background: var(--black);
+        color: var(--white);
+        border: none;
+        border-radius: 4px;
+        font-family: "DM Sans", sans-serif;
+        font-size: 0.9rem;
+        font-weight: 500;
+        letter-spacing: 0.06em;
+        cursor: pointer;
+        transition: all 0.25s ease;
+        margin-top: 0.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+      }
+
+      .login-btn:hover:not(:disabled) {
+        background: var(--gray-dark);
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+      }
+
+      .login-btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+
+      .login-btn .spinner {
+        width: 16px;
+        height: 16px;
+        border: 2px solid rgba(255,255,255,0.3);
+        border-top-color: white;
+        border-radius: 50%;
+        animation: spin 0.6s linear infinite;
+        display: none;
+      }
+
+      .login-btn.loading .spinner { display: block; }
+      .login-btn.loading .btn-text { display: none; }
+
+      .login-footer {
+        margin-top: 2rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--gray-border);
+        font-size: 0.78rem;
+        color: var(--gray-light);
+        text-align: center;
+      }
+
+      /* ─── ANIMATIONS ─── */
+      @keyframes fadeUp {
+        from { opacity: 0; transform: translateY(20px); }
+        to   { opacity: 1; transform: translateY(0); }
+      }
+
+      @keyframes spin {
+        to { transform: rotate(360deg); }
+      }
+
+      /* ─── RESPONSIVE ─── */
+      @media (max-width: 900px) {
+        .left-panel { display: none; }
+        .right-panel { width: 100%; }
+      }
+
+      @media (max-width: 480px) {
+        .right-panel { padding: 2rem 1.5rem; }
+      }
+    </style>
+  </head>
+  <body>
+
+    <!-- LEFT PANEL -->
+    <div class="left-panel">
+      <div class="left-logo">My<span>Co.</span></div>
+      <div class="left-content">
+        <div class="left-tag">Admin Panel</div>
+        <h1 class="left-title">Manage Your<br /><em>Digital</em> Presence</h1>
+        <p class="left-desc">Control your website content, portfolio, services, and messages — all from one place.</p>
+      </div>
+      <div class="left-footer">&copy; 2026 MyCompany. All rights reserved.</div>
+      <div class="bg-text">ADMIN</div>
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <div class="right-panel">
+      <div class="login-box">
+
+        <div class="login-header">
+          <div class="login-eyebrow">Secure Access</div>
+          <h2 class="login-title">Welcome<br />Back.</h2>
+          <p class="login-subtitle">Sign in to your admin dashboard.</p>
+        </div>
+
+        <!-- Alert -->
+        <div class="login-alert error" id="loginAlert">
+          <span>✕</span>
+          <span id="alertMsg">Username atau password salah.</span>
+        </div>
+
+        <!-- Form -->
+        <div class="form-group">
+          <label for="username">Username</label>
+          <input type="text" id="username" placeholder="Enter your username" autocomplete="username" />
+          <div class="field-error" id="usernameError">Username tidak boleh kosong.</div>
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <div class="input-wrap">
+            <input type="password" id="password" placeholder="Enter your password" autocomplete="current-password" />
+            <button class="toggle-pass" id="togglePass" type="button" tabindex="-1">👁</button>
+          </div>
+          <div class="field-error" id="passwordError">Password tidak boleh kosong.</div>
+        </div>
+
+        <div class="login-alert success" id="successAlert">
+          <span>✓</span>
+          <span>Login berhasil! Mengalihkan...</span>
+        </div>
+
+        <button class="login-btn" id="loginBtn" type="button">
+          <div class="spinner"></div>
+          <span class="btn-text">Sign In →</span>
+        </button>
+
+        <div class="login-footer">
+          MyCompany Admin &nbsp;·&nbsp; v1.0
+        </div>
+
+      </div>
+    </div>
+
+    <script>
+      // ─── CREDENTIALS ───
+      const VALID_USERNAME = "admin";
+      const VALID_PASSWORD = "12345";
+      const REDIRECT_URL   = "index.html"; // halaman dashboard admin
+
+      const usernameInput = document.getElementById("username");
+      const passwordInput = document.getElementById("password");
+      const loginBtn      = document.getElementById("loginBtn");
+      const loginAlert    = document.getElementById("loginAlert");
+      const alertMsg      = document.getElementById("alertMsg");
+      const successAlert  = document.getElementById("successAlert");
+      const togglePass    = document.getElementById("togglePass");
+
+      // Cek kalau sudah login
+      if (sessionStorage.getItem("adminLoggedIn") === "true") {
+        window.location.href = REDIRECT_URL;
+      }
+
+      // Toggle show/hide password
+      togglePass.addEventListener("click", () => {
+        const isPass = passwordInput.type === "password";
+        passwordInput.type = isPass ? "text" : "password";
+        togglePass.textContent = isPass ? "🙈" : "👁";
+      });
+
+      // Clear error saat user mulai ketik
+      usernameInput.addEventListener("input", () => clearError("username"));
+      passwordInput.addEventListener("input", () => clearError("password"));
+
+      // Enter key submit
+      [usernameInput, passwordInput].forEach(el => {
+        el.addEventListener("keydown", e => {
+          if (e.key === "Enter") login();
+        });
+      });
+
+      function clearError(field) {
+        const input = document.getElementById(field);
+        const error = document.getElementById(`${field}Error`);
+        input.classList.remove("error");
+        error.classList.remove("show");
+        loginAlert.classList.remove("show");
+      }
+
+      function validate() {
+        let valid = true;
+        const username = usernameInput.value.trim();
+        const password = passwordInput.value;
+
+        if (!username) {
+          usernameInput.classList.add("error");
+          document.getElementById("usernameError").classList.add("show");
+          valid = false;
+        }
+
+        if (!password) {
+          passwordInput.classList.add("error");
+          document.getElementById("passwordError").classList.add("show");
+          valid = false;
+        }
+
+        return valid;
+      }
+
+      function login() {
+        loginAlert.classList.remove("show");
+
+        if (!validate()) return;
+
+        const username = usernameInput.value.trim();
+        const password = passwordInput.value;
+
+        // Loading state
+        loginBtn.classList.add("loading");
+        loginBtn.disabled = true;
+
+        // Simulasi delay login
+        setTimeout(() => {
+          if (username === VALID_USERNAME && password === VALID_PASSWORD) {
+            sessionStorage.setItem("adminLoggedIn", "true");
+            successAlert.classList.add("show");
+            setTimeout(() => {
+              window.location.href = REDIRECT_URL;
+            }, 1000);
+          } else {
+            loginBtn.classList.remove("loading");
+            loginBtn.disabled = false;
+            alertMsg.textContent = "Username atau password salah.";
+            loginAlert.classList.add("show");
+            passwordInput.value = "";
+            passwordInput.focus();
+
+            // Shake animation
+            loginBtn.style.animation = "none";
+            loginAlert.style.animation = "shake 0.4s ease";
+            setTimeout(() => { loginAlert.style.animation = ""; }, 400);
+          }
+        }, 800);
+      }
+
+      loginBtn.addEventListener("click", login);
+    </script>
+
+    <style>
+      @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        20%, 60% { transform: translateX(-6px); }
+        40%, 80% { transform: translateX(6px); }
+      }
+    </style>
+  </body>
+</html>

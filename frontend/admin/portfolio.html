@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Portfolio — Admin MyCompany</title>
+    <link rel="stylesheet" href="css/admin.css" />
+    <style>
+      .portfolio-admin-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1rem;
+      }
+      .portfolio-admin-card {
+        border: 1px solid var(--gray-border);
+        border-radius: 6px;
+        overflow: hidden;
+        background: var(--white);
+        transition: all 0.2s ease;
+      }
+      .portfolio-admin-card:hover {
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+        border-color: transparent;
+      }
+      .pa-thumb {
+        height: 130px;
+        background: var(--black);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: "Playfair Display", serif;
+        font-size: 2.5rem;
+        font-weight: 900;
+        color: rgba(255, 255, 255, 0.12);
+        position: relative;
+      }
+      .pa-thumb-actions {
+        position: absolute;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.75);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        opacity: 0;
+        transition: opacity 0.2s;
+      }
+      .portfolio-admin-card:hover .pa-thumb-actions {
+        opacity: 1;
+      }
+      .pa-thumb-btn {
+        padding: 0.4rem 0.8rem;
+        border-radius: 4px;
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        background: rgba(255, 255, 255, 0.1);
+        color: var(--white);
+        font-family: "DM Sans", sans-serif;
+        font-size: 0.78rem;
+        cursor: pointer;
+        transition: all 0.15s;
+      }
+      .pa-thumb-btn:hover {
+        background: rgba(255, 255, 255, 0.25);
+      }
+      .pa-thumb-btn.del:hover {
+        background: rgba(211, 47, 47, 0.6);
+        border-color: transparent;
+      }
+      .pa-body {
+        padding: 1rem 1.1rem;
+      }
+      .pa-cat {
+        font-size: 0.68rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--gray-light);
+        margin-bottom: 0.3rem;
+      }
+      .pa-title {
+        font-size: 0.9rem;
+        font-weight: 500;
+        color: var(--black);
+      }
+      .pa-add {
+        border: 1px dashed var(--gray-border);
+        border-radius: 6px;
+        background: transparent;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 180px;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+      .pa-add:hover {
+        border-color: var(--black);
+        background: rgba(0, 0, 0, 0.02);
+      }
+      .pa-add-inner {
+        text-align: center;
+        color: var(--gray-light);
+      }
+      .pa-add-inner span {
+        display: block;
+        font-size: 1.8rem;
+        margin-bottom: 0.4rem;
+      }
+      .pa-add-inner p {
+        font-size: 0.82rem;
+      }
+      @media (max-width: 900px) {
+        .portfolio-admin-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+      @media (max-width: 600px) {
+        .portfolio-admin-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="overlay" id="overlay"></div>
+
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-logo">
+        <a href="index.html" class="logo-text">My<span>Co.</span></a>
+        <div class="logo-sub">Admin Panel</div>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="nav-section-label">Overview</div>
+        <a class="nav-item" href="index.html"><span class="nav-icon">◈</span> Dashboard</a>
+        <div class="nav-section-label">Content</div>
+        <a class="nav-item" href="hero.html"><span class="nav-icon">◻</span> Hero</a>
+        <a class="nav-item" href="about.html"><span class="nav-icon">◌</span> About</a>
+        <a class="nav-item" href="services.html"><span class="nav-icon">◧</span> Services</a>
+        <a class="nav-item active" href="portfolio.html"><span class="nav-icon">◱</span> Portfolio</a>
+        <a class="nav-item" href="contact-info.html"><span class="nav-icon">◎</span> Contact Info</a>
+        <div class="nav-section-label">Inbox</div>
+        <a class="nav-item" href="messages.html"><span class="nav-icon">✦</span> Messages<span class="nav-badge">3</span></a>
+        <div class="nav-section-label">System</div>
+        <a class="nav-item" href="settings.html"><span class="nav-icon">◉</span> Settings</a>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="admin-profile">
+          <div class="admin-avatar">A</div>
+          <div class="admin-info">
+            <div class="admin-name">Administrator</div>
+            <div class="admin-role">Super Admin</div>
+          </div>
+        </div>
+        <button
+          onclick="
+            sessionStorage.removeItem('adminLoggedIn');
+            window.location.href = 'login.html';
+          "
+          style="
+            margin-top: 1rem;
+            width: 100%;
+            padding: 0.6rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.4);
+            border-radius: 4px;
+            cursor: pointer;
+            font-family: &quot;DM Sans&quot;, sans-serif;
+            font-size: 0.8rem;
+            transition: all 0.2s;
+          "
+        >
+          Logout
+        </button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div class="topbar-left">
+          <button class="hamburger-btn" id="hamburgerBtn"><span></span><span></span><span></span></button>
+          <div>
+            <div class="page-title">Portfolio</div>
+            <div class="breadcrumb">Admin <span>/ Portfolio</span></div>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <button class="topbar-btn">🔔<span class="notif-dot"></span></button>
+          <a href="../index.html" class="view-site-btn">↗ View Site</a>
+        </div>
+      </div>
+
+      <div class="content page-enter">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Portfolio Projects</div>
+            <button class="btn btn-dark btn-sm" id="addProjectTrigger" data-modal-open="portfolioModal">+ Add Project</button>
+          </div>
+          <div class="card-body">
+            <div class="portfolio-admin-grid" id="portfolioGrid">
+              <div style="grid-column: 1/-1; text-align: center; padding: 2rem; color: var(--gray-light)">Loading...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Portfolio Modal -->
+    <div class="modal" id="portfolioModal">
+      <div class="modal-box">
+        <div class="modal-header">
+          <div class="modal-title" id="portfolioModalTitle">Add Project</div>
+          <button class="modal-close" data-modal-close="portfolioModal">×</button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="projectId" />
+          <div class="form-grid">
+            <div class="field-group">
+              <label>Project Title</label>
+              <input type="text" id="projectTitle" placeholder="e.g. Nusantara Brew Co." />
+            </div>
+            <div class="field-group">
+              <label>Category</label>
+              <select id="projectCategory">
+                <option value="Branding">Branding</option>
+                <option value="Web Development">Web Development</option>
+                <option value="UI/UX Design">UI/UX Design</option>
+                <option value="Marketing">Marketing</option>
+                <option value="Consulting">Consulting</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label>Description</label>
+              <textarea id="projectDesc" placeholder="Short project description..."></textarea>
+            </div>
+            <div class="field-group">
+              <label>Project URL (optional)</label>
+              <input type="url" id="projectUrl" placeholder="https://..." />
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-outline" data-modal-close="portfolioModal">Cancel</button>
+          <button class="btn btn-dark" id="saveProjectBtn">Save Project</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script type="module">
+      import { initAdminPage, showToast, apiGet, apiPost, apiPut, apiDelete, openModal, closeModal } from "./js/admin.js";
+      initAdminPage();
+
+      const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+      let portfolio = [];
+      let editingId = null;
+
+      async function load() {
+        try {
+          portfolio = await apiGet("/portfolio");
+          render();
+        } catch {
+          showToast("Could not load portfolio", "error");
+        }
+      }
+
+      function render() {
+        const grid = document.getElementById("portfolioGrid");
+        const cards = portfolio
+          .map(
+            (p, i) => `
+      <div class="portfolio-admin-card">
+        <div class="pa-thumb">
+          ${LETTERS[i % 26]}
+          <div class="pa-thumb-actions">
+            <button class="pa-thumb-btn" onclick="editProject(${p.id})">✏ Edit</button>
+            <button class="pa-thumb-btn del" onclick="deleteProject(${p.id})">✕ Delete</button>
+          </div>
+        </div>
+        <div class="pa-body">
+          <div class="pa-cat">${p.category || p.type || "Project"}</div>
+          <div class="pa-title">${p.title || "—"}</div>
+        </div>
+      </div>
+    `,
+          )
+          .join("");
+
+        grid.innerHTML =
+          cards +
+          `
+      <div class="pa-add" onclick="openNewProject()">
+        <div class="pa-add-inner">
+          <span>+</span>
+          <p>Add Project</p>
+        </div>
+      </div>
+    `;
+      }
+
+      window.openNewProject = () => {
+        editingId = null;
+        document.getElementById("portfolioModalTitle").textContent = "Add Project";
+        document.getElementById("projectId").value = "";
+        document.getElementById("projectTitle").value = "";
+        document.getElementById("projectDesc").value = "";
+        document.getElementById("projectUrl").value = "";
+        document.getElementById("projectCategory").value = "Web Development";
+        openModal("portfolioModal");
+      };
+
+      window.editProject = (id) => {
+        const p = portfolio.find((x) => x.id === id);
+        if (!p) return;
+        editingId = id;
+        document.getElementById("portfolioModalTitle").textContent = "Edit Project";
+        document.getElementById("projectId").value = id;
+        document.getElementById("projectTitle").value = p.title || "";
+        document.getElementById("projectDesc").value = p.description || "";
+        document.getElementById("projectUrl").value = p.url || "";
+        document.getElementById("projectCategory").value = p.category || p.type || "Other";
+        openModal("portfolioModal");
+      };
+
+      window.deleteProject = async (id) => {
+        if (!confirm("Delete this project?")) return;
+        try {
+          await apiDelete(`/portfolio/${id}`);
+          portfolio = portfolio.filter((p) => p.id !== id);
+          render();
+          showToast("Project deleted");
+        } catch {
+          showToast("Failed to delete", "error");
+        }
+      };
+
+      document.getElementById("addProjectTrigger").addEventListener("click", window.openNewProject);
+
+      document.getElementById("saveProjectBtn").addEventListener("click", async () => {
+        const title = document.getElementById("projectTitle").value.trim();
+        if (!title) {
+          showToast("Project title is required", "error");
+          return;
+        }
+        const btn = document.getElementById("saveProjectBtn");
+        btn.textContent = "Saving...";
+        btn.disabled = true;
+        const payload = {
+          title,
+          description: document.getElementById("projectDesc").value,
+          category: document.getElementById("projectCategory").value,
+          url: document.getElementById("projectUrl").value,
+        };
+        try {
+          if (editingId) {
+            await apiPut(`/portfolio/${editingId}`, payload);
+            const idx = portfolio.findIndex((p) => p.id === editingId);
+            if (idx !== -1) portfolio[idx] = { ...portfolio[idx], ...payload };
+          } else {
+            const newP = await apiPost("/portfolio", payload);
+            portfolio.push(newP);
+          }
+          render();
+          closeModal("portfolioModal");
+          showToast(editingId ? "Project updated!" : "Project added!");
+        } catch {
+          showToast("Failed to save", "error");
+        }
+        btn.textContent = "Save Project";
+        btn.disabled = false;
+      });
+
+      load();
+    </script>
+  </body>
+</html>

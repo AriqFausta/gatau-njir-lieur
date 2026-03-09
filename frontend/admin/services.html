@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Services — Admin MyCompany</title>
+    <link rel="stylesheet" href="css/admin.css" />
+    <style>
+      .field-error {
+        font-size: 0.72rem;
+        color: var(--danger);
+        margin-top: 0.25rem;
+        display: none;
+      }
+      .field-error.show {
+        display: block;
+      }
+      input.invalid,
+      textarea.invalid {
+        border-color: var(--danger) !important;
+      }
+      input.valid,
+      textarea.valid {
+        border-color: var(--success) !important;
+      }
+      .char-counter {
+        font-size: 0.72rem;
+        color: var(--gray-light);
+        text-align: right;
+        margin-top: 0.2rem;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="overlay" id="overlay"></div>
+
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-logo">
+        <a href="index.html" class="logo-text">My<span>Co.</span></a>
+        <div class="logo-sub">Admin Panel</div>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="nav-section-label">Overview</div>
+        <a class="nav-item" href="index.html"><span class="nav-icon">◈</span> Dashboard</a>
+        <div class="nav-section-label">Content</div>
+        <a class="nav-item" href="hero.html"><span class="nav-icon">◻</span> Hero</a>
+        <a class="nav-item" href="about.html"><span class="nav-icon">◌</span> About</a>
+        <a class="nav-item active" href="services.html"><span class="nav-icon">◧</span> Services</a>
+        <a class="nav-item" href="portfolio.html"><span class="nav-icon">◱</span> Portfolio</a>
+        <a class="nav-item" href="contact-info.html"><span class="nav-icon">◎</span> Contact Info</a>
+        <div class="nav-section-label">Inbox</div>
+        <a class="nav-item" href="messages.html"><span class="nav-icon">✦</span> Messages<span class="nav-badge">3</span></a>
+        <div class="nav-section-label">System</div>
+        <a class="nav-item" href="settings.html"><span class="nav-icon">◉</span> Settings</a>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="admin-profile">
+          <div class="admin-avatar">A</div>
+          <div class="admin-info">
+            <div class="admin-name">Administrator</div>
+            <div class="admin-role">Super Admin</div>
+          </div>
+        </div>
+        <button
+          onclick="
+            sessionStorage.removeItem('adminLoggedIn');
+            window.location.href = 'login.html';
+          "
+          style="
+            margin-top: 1rem;
+            width: 100%;
+            padding: 0.6rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.4);
+            border-radius: 4px;
+            cursor: pointer;
+            font-family: &quot;DM Sans&quot;, sans-serif;
+            font-size: 0.8rem;
+            transition: all 0.2s;
+          "
+        >
+          Logout
+        </button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div class="topbar-left">
+          <button class="hamburger-btn" id="hamburgerBtn"><span></span><span></span><span></span></button>
+          <div>
+            <div class="page-title">Services</div>
+            <div class="breadcrumb">Admin <span>/ Services</span></div>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <button class="topbar-btn">🔔<span class="notif-dot"></span></button>
+          <a href="../index.html" class="view-site-btn">↗ View Site</a>
+        </div>
+      </div>
+
+      <div class="content page-enter">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Services List</div>
+            <button class="btn btn-dark btn-sm" id="addServiceTrigger">+ Add Service</button>
+          </div>
+          <div class="card-body">
+            <div id="servicesList">
+              <div style="text-align: center; padding: 2rem; color: var(--gray-light)">Loading...</div>
+            </div>
+            <button class="add-btn" id="addServiceTrigger2">+ Add New Service</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Service Modal -->
+    <div class="modal" id="serviceModal">
+      <div class="modal-box">
+        <div class="modal-header">
+          <div class="modal-title" id="serviceModalTitle">Add Service</div>
+          <button class="modal-close" data-modal-close="serviceModal">x</button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="serviceId" />
+          <div class="form-grid">
+            <div class="field-group">
+              <label>Service Name</label>
+              <input type="text" id="serviceName" placeholder="e.g. Web Development" maxlength="50" />
+              <div class="char-counter" id="serviceNameCounter"></div>
+              <div class="field-hint">3–50 characters.</div>
+              <div class="field-error" id="serviceNameError"></div>
+            </div>
+            <div class="field-group">
+              <label>Description</label>
+              <textarea id="serviceDesc" placeholder="Brief description of the service..."></textarea>
+              <div class="char-counter" id="serviceDescCounter"></div>
+              <div class="field-hint">10–200 characters.</div>
+              <div class="field-error" id="serviceDescError"></div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-outline" data-modal-close="serviceModal">Cancel</button>
+          <button class="btn btn-dark" id="saveServiceBtn">Save Service</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script type="module">
+      import { initAdminPage, showToast, apiGet, apiPost, apiPut, apiDelete, openModal, closeModal } from "./js/admin.js";
+      initAdminPage();
+
+      let services = [];
+      let editingId = null;
+
+      // ─── CHAR COUNTERS ───
+      function initCounters() {
+        document.getElementById("serviceName").addEventListener("input", () => updateCounter("serviceName", 50));
+        document.getElementById("serviceDesc").addEventListener("input", () => updateCounter("serviceDesc", 200));
+      }
+
+      function updateCounter(id, max) {
+        const el = document.getElementById(id);
+        const counter = document.getElementById(id + "Counter");
+        if (!el || !counter) return;
+        const len = el.value.length;
+        counter.textContent = len + " / " + max;
+        counter.style.color = len > max ? "#d32f2f" : len > max * 0.85 ? "#e6a817" : "#999";
+      }
+
+      // ─── RESET MODAL ───
+      function resetModal() {
+        ["serviceName", "serviceDesc"].forEach((id) => {
+          const el = document.getElementById(id);
+          const err = document.getElementById(id + "Error");
+          if (el) {
+            el.value = "";
+            el.classList.remove("invalid", "valid");
+          }
+          if (err) {
+            err.textContent = "";
+            err.classList.remove("show");
+          }
+        });
+        document.getElementById("serviceNameCounter").textContent = "";
+        document.getElementById("serviceDescCounter").textContent = "";
+        document.getElementById("serviceId").value = "";
+      }
+
+      // ─── VALIDATE ───
+      function validate() {
+        let valid = true;
+        const name = document.getElementById("serviceName").value.trim();
+        const desc = document.getElementById("serviceDesc").value.trim();
+        const nameEl = document.getElementById("serviceName");
+        const descEl = document.getElementById("serviceDesc");
+        const nameErr = document.getElementById("serviceNameError");
+        const descErr = document.getElementById("serviceDescError");
+
+        // Name
+        let nameMsg = "";
+        if (!name) nameMsg = "Service name is required.";
+        else if (name.length < 3) nameMsg = "Service name must be at least 3 characters.";
+        else if (name.length > 50) nameMsg = "Service name must be under 50 characters.";
+
+        if (nameMsg) {
+          nameEl.classList.add("invalid");
+          nameEl.classList.remove("valid");
+          nameErr.textContent = nameMsg;
+          nameErr.classList.add("show");
+          valid = false;
+        } else {
+          nameEl.classList.add("valid");
+          nameEl.classList.remove("invalid");
+          nameErr.classList.remove("show");
+        }
+
+        // Description
+        let descMsg = "";
+        if (!desc) descMsg = "Description is required.";
+        else if (desc.length < 10) descMsg = "Description must be at least 10 characters.";
+        else if (desc.length > 200) descMsg = "Description must be under 200 characters.";
+
+        if (descMsg) {
+          descEl.classList.add("invalid");
+          descEl.classList.remove("valid");
+          descErr.textContent = descMsg;
+          descErr.classList.add("show");
+          valid = false;
+        } else {
+          descEl.classList.add("valid");
+          descEl.classList.remove("invalid");
+          descErr.classList.remove("show");
+        }
+
+        return valid;
+      }
+
+      // ─── LOAD ───
+      async function load() {
+        try {
+          services = await apiGet("/services");
+          render();
+        } catch {
+          showToast("Could not load services", "error");
+        }
+      }
+
+      // ─── RENDER ───
+      function render() {
+        const el = document.getElementById("servicesList");
+        if (!services.length) {
+          el.innerHTML = '<div style="text-align:center;padding:2rem;color:var(--gray-light)">No services yet. Add one above.</div>';
+          return;
+        }
+        el.innerHTML = services
+          .map(
+            (s, i) => `
+          <div class="list-item">
+            <div class="list-num">0${(i % 9) + 1}</div>
+            <div class="list-body">
+              <div class="list-name">${s.name || s.title || "—"}</div>
+              <div class="list-desc">${s.description || ""}</div>
+            </div>
+            <div class="list-actions">
+              <button class="icon-btn" onclick="editService(${s.id})" title="Edit">&#9998;</button>
+              <button class="icon-btn del" onclick="deleteService(${s.id})" title="Delete">&#x2715;</button>
+            </div>
+          </div>
+        `,
+          )
+          .join("");
+      }
+
+      // ─── EDIT ───
+      window.editService = (id) => {
+        const s = services.find((x) => x.id === id);
+        if (!s) return;
+        editingId = id;
+        resetModal();
+        document.getElementById("serviceModalTitle").textContent = "Edit Service";
+        document.getElementById("serviceId").value = id;
+        document.getElementById("serviceName").value = s.name || s.title || "";
+        document.getElementById("serviceDesc").value = s.description || "";
+        updateCounter("serviceName", 50);
+        updateCounter("serviceDesc", 200);
+        openModal("serviceModal");
+      };
+
+      // ─── DELETE ───
+      window.deleteService = async (id) => {
+        if (!confirm("Are you sure you want to delete this service?")) return;
+        try {
+          await apiDelete("/services/" + id);
+          services = services.filter((s) => s.id !== id);
+          render();
+          showToast("Service deleted successfully");
+        } catch {
+          showToast("Failed to delete service", "error");
+        }
+      };
+
+      // ─── ADD TRIGGERS ───
+      document.getElementById("addServiceTrigger").addEventListener("click", () => {
+        editingId = null;
+        resetModal();
+        document.getElementById("serviceModalTitle").textContent = "Add Service";
+        openModal("serviceModal");
+      });
+
+      document.getElementById("addServiceTrigger2").addEventListener("click", () => {
+        editingId = null;
+        resetModal();
+        document.getElementById("serviceModalTitle").textContent = "Add Service";
+        openModal("serviceModal");
+      });
+
+      // ─── SAVE ───
+      document.getElementById("saveServiceBtn").addEventListener("click", async () => {
+        if (!validate()) return;
+
+        const name = document.getElementById("serviceName").value.trim();
+        const desc = document.getElementById("serviceDesc").value.trim();
+        const btn = document.getElementById("saveServiceBtn");
+        btn.textContent = "Saving...";
+        btn.disabled = true;
+
+        try {
+          if (editingId) {
+            await apiPut("/services/" + editingId, { name, description: desc });
+            const idx = services.findIndex((s) => s.id === editingId);
+            if (idx !== -1) services[idx] = { ...services[idx], name, description: desc };
+            showToast("Service updated successfully!");
+          } else {
+            const newS = await apiPost("/services", { name, description: desc });
+            services.push(newS);
+            showToast("Service added successfully!");
+          }
+          render();
+          closeModal("serviceModal");
+        } catch {
+          showToast("Failed to save service", "error");
+        }
+
+        btn.textContent = "Save Service";
+        btn.disabled = false;
+      });
+
+      // ─── CLEAR ERRORS ON INPUT ───
+      ["serviceName", "serviceDesc"].forEach((id) => {
+        document.getElementById(id).addEventListener("input", () => {
+          const el = document.getElementById(id);
+          const err = document.getElementById(id + "Error");
+          el.classList.remove("invalid");
+          if (err) {
+            err.textContent = "";
+            err.classList.remove("show");
+          }
+        });
+      });
+
+      initCounters();
+      load();
+    </script>
+  </body>
+</html>

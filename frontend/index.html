@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title id="pageTitle">MyCompany — Excellence in Every Detail</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <!-- NAVBAR -->
+    <nav class="navbar">
+      <div class="nav-inner">
+        <div class="nav-logo" id="navLogo">My<span>Co.</span></div>
+        <ul class="nav-links" id="navLinks">
+          <li><a href="#home">Home</a></li>
+          <li><a href="#about">About</a></li>
+          <li><a href="#services">Services</a></li>
+          <li><a href="#portfolio">Portfolio</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+        <div class="hamburger" id="hamburger" onclick="toggleMenu()"><span></span><span></span><span></span></div>
+      </div>
+    </nav>
+
+    <!-- HERO -->
+    <section id="home" class="hero">
+      <div class="hero-bg-text" id="heroBgText">MYCO</div>
+      <div class="hero-grid-lines"></div>
+      <div class="hero-inner" id="heroContent">
+        <div class="hero-tag" id="heroTag">Est. 2015 · Jakarta, Indonesia</div>
+        <h2>We Build <em>Digital</em><br />Experiences</h2>
+        <p>Crafting purposeful design and cutting-edge technology solutions that elevate brands and move businesses forward.</p>
+        <div class="hero-cta">
+          <a href="#services" class="btn-primary">Explore Services</a>
+          <a href="#contact" class="btn-ghost">Get in Touch</a>
+        </div>
+        <div class="hero-stats">
+          <div class="stat-item">
+            <div class="num" id="yearsExp">10+</div>
+            <div class="label">Years Experience</div>
+          </div>
+
+          <div class="stat-item">
+            <div class="num" id="projectsDone">200+</div>
+            <div class="label">Projects Done</div>
+          </div>
+
+          <div class="stat-item">
+            <div class="num" id="clientSat">98%</div>
+            <div class="label">Client Satisfaction</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section id="about">
+      <div class="container">
+        <div class="about-layout">
+          <div class="about-visual reveal">
+            <div class="about-box-big"></div>
+            <div class="about-box-accent">
+              <div>
+                <div class="big-num" id="aboutNum">10+</div>
+                <div class="small-label" id="aboutLabel">Years of<br />Excellence</div>
+              </div>
+            </div>
+          </div>
+          <div class="about-text" id="aboutContent">
+            <div class="section-label reveal">About Us</div>
+            <h2 class="section-title reveal">Driven by Craft,<br />Defined by Results</h2>
+            <p class="reveal">We are a full-service digital agency founded on a simple belief: that great work comes from the intersection of strategy, design, and technology.</p>
+            <p class="reveal">Our multidisciplinary team partners with ambitious brands to create digital products that don't just look good — they perform, convert, and endure.</p>
+            <div class="about-pills reveal">
+              <span class="pill">Strategy</span>
+              <span class="pill">Design</span>
+              <span class="pill">Development</span>
+              <span class="pill">Marketing</span>
+              <span class="pill">Consulting</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SERVICES -->
+    <section id="services">
+      <div class="container">
+        <div class="section-label reveal">What We Do</div>
+        <h2 class="section-title reveal">Our Services</h2>
+        <div class="services-grid" id="servicesContent" style="margin-top: 3rem">
+          <!-- filled by JS or default -->
+        </div>
+      </div>
+    </section>
+
+    <!-- PORTFOLIO -->
+    <section id="portfolio">
+      <div class="container">
+        <div class="portfolio-header">
+          <div>
+            <div class="section-label reveal">Our Work</div>
+            <h2 class="section-title reveal">Selected Projects</h2>
+          </div>
+        </div>
+        <div class="portfolio-grid" id="portfolioContent">
+          <!-- filled by JS or default -->
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section id="contact">
+      <div class="container">
+        <div class="contact-layout">
+          <div class="contact-info">
+            <div class="section-label reveal">Contact</div>
+            <h2 class="section-title reveal">Let's Work<br />Together</h2>
+            <p class="reveal">Have a project in mind? We'd love to hear about it. Send us a message and we'll get back to you within 24 hours.</p>
+            <div class="contact-detail reveal" id="contactDetail">
+              <div class="contact-item">
+                <div class="contact-icon">📍</div>
+                <div class="contact-item-text">
+                  <div class="label">Office</div>
+                  <div class="value" id="officeAddress">Jl. Sudirman No. 1, Jakarta Pusat</div>
+                </div>
+              </div>
+              <div class="contact-item">
+                <div class="contact-icon">✉️</div>
+                <div class="contact-item-text">
+                  <div class="label">Email</div>
+                  <div class="value" id="contactEmail">hello@mycompany.id</div>
+                </div>
+              </div>
+              <div class="contact-item">
+                <div class="contact-icon">📞</div>
+                <div class="contact-item-text">
+                  <div class="label">Phone</div>
+                  <div class="value" id="contactPhone">+62 21 5500 1234</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="reveal">
+            <div class="contact-form" id="contactFormWrapper">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="name">Full Name</label>
+                  <input type="text" id="name" placeholder="John Doe" required />
+                </div>
+                <div class="form-group">
+                  <label for="email">Email</label>
+                  <input type="email" id="email" placeholder="john@email.com" required />
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="message">Message</label>
+                <textarea id="message" placeholder="Tell us about your project..." required></textarea>
+              </div>
+              <button class="form-submit" id="submitBtn">Send Message →</button>
+              <div id="contactMessage"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+      <div class="footer-inner">
+        <div class="footer-logo" id="footerLogo">MyCo.</div>
+        <div class="footer-copy" id="footerCopy">&copy; 2026 MyCompany. All rights reserved.</div>
+      </div>
+    </footer>
+
+    <script type="module" src="js/api.js"></script>
+    <script type="module" src="js/home.js"></script>
+  </body>
+</html>

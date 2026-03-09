@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>About — Admin MyCompany</title>
+    <link rel="stylesheet" href="css/admin.css" />
+    <style>
+      .pill-wrap {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+        min-height: 40px;
+      }
+      .pill-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.4rem 0.8rem;
+        border: 1px solid var(--gray-border);
+        border-radius: 100px;
+        font-size: 0.82rem;
+        background: var(--white);
+        transition: all 0.2s;
+      }
+      .pill-tag:hover {
+        border-color: var(--black);
+      }
+      .pill-tag button {
+        background: none;
+        border: none;
+        cursor: pointer;
+        color: var(--gray-light);
+        font-size: 1rem;
+        line-height: 1;
+        padding: 0;
+        transition: color 0.2s;
+      }
+      .pill-tag button:hover {
+        color: var(--danger);
+      }
+      .field-error {
+        font-size: 0.72rem;
+        color: var(--danger);
+        margin-top: 0.25rem;
+        display: none;
+      }
+      .field-error.show {
+        display: block;
+      }
+      .char-counter {
+        font-size: 0.72rem;
+        color: var(--gray-light);
+        text-align: right;
+        margin-top: 0.2rem;
+      }
+      input.invalid,
+      textarea.invalid {
+        border-color: var(--danger) !important;
+      }
+      input.valid,
+      textarea.valid {
+        border-color: var(--success) !important;
+      }
+      .confirm-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 300;
+        align-items: center;
+        justify-content: center;
+        backdrop-filter: blur(2px);
+      }
+      .confirm-overlay.show {
+        display: flex;
+      }
+      .confirm-box {
+        background: var(--white);
+        border-radius: 8px;
+        padding: 2rem;
+        max-width: 380px;
+        width: 90%;
+        text-align: center;
+        box-shadow: 0 40px 80px rgba(0, 0, 0, 0.2);
+      }
+      .confirm-icon {
+        font-size: 2rem;
+        margin-bottom: 1rem;
+      }
+      .confirm-title {
+        font-family: "Playfair Display", serif;
+        font-size: 1.2rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+      }
+      .confirm-msg {
+        font-size: 0.88rem;
+        color: var(--gray-mid);
+        margin-bottom: 1.5rem;
+      }
+      .confirm-actions {
+        display: flex;
+        gap: 0.8rem;
+        justify-content: center;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="overlay" id="overlay"></div>
+
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-logo">
+        <a href="../index.html" class="logo-text">My<span>Co.</span></a>
+        <div class="logo-sub">Admin Panel</div>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="nav-section-label">Overview</div>
+        <a class="nav-item" href="../index.html"><span class="nav-icon">◈</span> Dashboard</a>
+        <div class="nav-section-label">Content</div>
+        <a class="nav-item" href="hero.html"><span class="nav-icon">◻</span> Hero</a>
+        <a class="nav-item active" href="about.html"><span class="nav-icon">◌</span> About</a>
+        <a class="nav-item" href="services.html"><span class="nav-icon">◧</span> Services</a>
+        <a class="nav-item" href="portfolio.html"><span class="nav-icon">◱</span> Portfolio</a>
+        <a class="nav-item" href="contact-info.html"><span class="nav-icon">◎</span> Contact Info</a>
+        <div class="nav-section-label">Inbox</div>
+        <a class="nav-item" href="messages.html"><span class="nav-icon">✦</span> Messages<span class="nav-badge" id="msgBadge"></span></a>
+        <div class="nav-section-label">System</div>
+        <a class="nav-item" href="settings.html"><span class="nav-icon">◉</span> Settings</a>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="admin-profile">
+          <div class="admin-avatar">A</div>
+          <div class="admin-info">
+            <div class="admin-name">Administrator</div>
+            <div class="admin-role">Super Admin</div>
+          </div>
+        </div>
+        <button
+          onclick="
+            sessionStorage.removeItem('adminLoggedIn');
+            window.location.href = 'login.html';
+          "
+          style="
+            margin-top: 1rem;
+            width: 100%;
+            padding: 0.6rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.4);
+            border-radius: 4px;
+            cursor: pointer;
+            font-family: &quot;DM Sans&quot;, sans-serif;
+            font-size: 0.8rem;
+            transition: all 0.2s;
+          "
+        >
+          Logout
+        </button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div class="topbar-left">
+          <button class="hamburger-btn" id="hamburgerBtn"><span></span><span></span><span></span></button>
+          <div>
+            <div class="page-title">About</div>
+            <div class="breadcrumb">Admin <span>/ About</span></div>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <button class="topbar-btn">🔔<span class="notif-dot"></span></button>
+          <a href="../index.html" class="view-site-btn">↗ View Site</a>
+        </div>
+      </div>
+
+      <div class="content page-enter">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">About Content</div>
+            <span class="text-muted text-sm">Displayed on homepage about section</span>
+          </div>
+          <div class="card-body">
+            <div class="form-grid">
+              <div class="field-group">
+                <label>Section Title</label>
+                <input type="text" id="aboutTitle" placeholder="Driven by Craft, Defined by Results" />
+                <div class="char-counter" id="aboutTitleCounter"></div>
+                <div class="field-hint">Maks 60 karakter. Judul utama section about.</div>
+                <div class="field-error" id="aboutTitleError"></div>
+              </div>
+              <div class="field-group">
+                <label>Paragraph 1</label>
+                <textarea id="aboutP1" placeholder="Paragraf pertama tentang perusahaan..."></textarea>
+                <div class="char-counter" id="aboutP1Counter"></div>
+                <div class="field-hint">20-300 karakter. Deskripsi singkat perusahaan.</div>
+                <div class="field-error" id="aboutP1Error"></div>
+              </div>
+              <div class="field-group">
+                <label>Paragraph 2</label>
+                <textarea id="aboutP2" placeholder="Paragraf kedua tentang tim atau pendekatan..."></textarea>
+                <div class="char-counter" id="aboutP2Counter"></div>
+                <div class="field-hint">20-300 karakter. Deskripsi tim atau value perusahaan.</div>
+                <div class="field-error" id="aboutP2Error"></div>
+              </div>
+              <div class="form-grid form-grid-2">
+                <div class="field-group">
+                  <label>Badge - Angka</label>
+                  <input type="text" id="badgeNum" placeholder="10+" />
+                  <div class="field-hint">Contoh: 10+, 15+</div>
+                  <div class="field-error" id="badgeNumError"></div>
+                </div>
+                <div class="field-group">
+                  <label>Badge - Label</label>
+                  <input type="text" id="badgeLbl" placeholder="Years of Excellence" />
+                  <div class="field-hint">Maks 30 karakter.</div>
+                  <div class="field-error" id="badgeLblError"></div>
+                </div>
+              </div>
+            </div>
+            <div class="form-actions">
+              <button class="btn btn-dark" id="saveAboutBtn">Save Changes</button>
+              <button class="btn btn-outline" id="resetAboutBtn">Reset</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Skills / Pills</div>
+            <button class="btn btn-dark btn-sm" data-modal-open="skillModal">+ Add Skill</button>
+          </div>
+          <div class="card-body">
+            <div class="pill-wrap" id="pillList">
+              <span class="text-muted text-sm">Loading skills...</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- MODAL: ADD SKILL -->
+    <div class="modal" id="skillModal">
+      <div class="modal-box">
+        <div class="modal-header">
+          <div class="modal-title">Add Skill</div>
+          <button class="modal-close" data-modal-close="skillModal">x</button>
+        </div>
+        <div class="modal-body">
+          <div class="field-group">
+            <label>Skill Name</label>
+            <input type="text" id="newSkillInput" placeholder="e.g. Photography, SEO, Branding..." maxlength="40" />
+            <div class="field-hint">Maks 40 karakter.</div>
+            <div class="field-error" id="newSkillError">Skill name tidak boleh kosong.</div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-outline" data-modal-close="skillModal">Cancel</button>
+          <button class="btn btn-dark" id="addSkillBtn">Add Skill</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: EDIT SKILL -->
+    <div class="modal" id="editSkillModal">
+      <div class="modal-box">
+        <div class="modal-header">
+          <div class="modal-title">Edit Skill</div>
+          <button class="modal-close" data-modal-close="editSkillModal">x</button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="editSkillId" />
+          <div class="field-group">
+            <label>Skill Name</label>
+            <input type="text" id="editSkillInput" placeholder="Skill name..." maxlength="40" />
+            <div class="field-error" id="editSkillError">Skill name tidak boleh kosong.</div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-outline" data-modal-close="editSkillModal">Cancel</button>
+          <button class="btn btn-dark" id="updateSkillBtn">Update Skill</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONFIRM DELETE -->
+    <div class="confirm-overlay" id="confirmOverlay">
+      <div class="confirm-box">
+        <div class="confirm-icon">🗑</div>
+        <div class="confirm-title">Hapus Skill?</div>
+        <div class="confirm-msg" id="confirmMsg">Skill ini akan dihapus permanen.</div>
+        <div class="confirm-actions">
+          <button class="btn btn-outline" id="confirmCancel">Batal</button>
+          <button class="btn btn-danger" id="confirmOk">Hapus</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script type="module">
+      import { initAdminPage, showToast, apiGet, apiPost, apiDelete, apiPut, openModal, closeModal } from "./js/admin.js";
+      initAdminPage();
+
+      let skills = [];
+      let pendingDeleteId = null;
+
+      const aboutRules = {
+        aboutTitle: { label: "Section Title", min: 5, max: 60 },
+        aboutP1: { label: "Paragraph 1", min: 20, max: 300 },
+        aboutP2: { label: "Paragraph 2", min: 20, max: 300 },
+        badgeNum: { label: "Badge Angka", min: 1, max: 10, pattern: /^\d{1,3}\+?$/ },
+        badgeLbl: { label: "Badge Label", min: 2, max: 30 },
+      };
+
+      function initCounters() {
+        const counters = { aboutTitle: 60, aboutP1: 300, aboutP2: 300 };
+        Object.entries(counters).forEach(([id, max]) => {
+          const el = document.getElementById(id);
+          if (el) el.addEventListener("input", () => updateCounter(id, max));
+        });
+      }
+
+      function updateCounter(id, max) {
+        const el = document.getElementById(id);
+        const counter = document.getElementById(id + "Counter");
+        if (!el || !counter) return;
+        const len = el.value.length;
+        counter.textContent = len + " / " + max;
+        counter.style.color = len > max ? "#d32f2f" : len > max * 0.85 ? "#e6a817" : "#999";
+      }
+
+      function refreshCounters() {
+        updateCounter("aboutTitle", 60);
+        updateCounter("aboutP1", 300);
+        updateCounter("aboutP2", 300);
+      }
+
+      function clearFieldError(id) {
+        const el = document.getElementById(id);
+        const err = document.getElementById(id + "Error");
+        if (el) el.classList.remove("invalid", "valid");
+        if (err) {
+          err.classList.remove("show");
+          err.textContent = "";
+        }
+      }
+
+      Object.keys(aboutRules).forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener("input", () => clearFieldError(id));
+      });
+
+      function validateAbout() {
+        let valid = true;
+        Object.entries(aboutRules).forEach(([id, rule]) => {
+          const el = document.getElementById(id);
+          const err = document.getElementById(id + "Error");
+          if (!el) return;
+          const val = el.value.trim();
+          let msg = "";
+          if (!val) msg = rule.label + " tidak boleh kosong.";
+          else if (rule.min && val.length < rule.min) msg = "Minimal " + rule.min + " karakter.";
+          else if (rule.max && val.length > rule.max) msg = "Maksimal " + rule.max + " karakter.";
+          else if (rule.pattern && !rule.pattern.test(val)) msg = "Format tidak valid. Contoh: 10+";
+
+          if (msg) {
+            el.classList.add("invalid");
+            el.classList.remove("valid");
+            if (err) {
+              err.textContent = msg;
+              err.classList.add("show");
+            }
+            valid = false;
+          } else {
+            el.classList.add("valid");
+            el.classList.remove("invalid");
+            if (err) err.classList.remove("show");
+          }
+        });
+        return valid;
+      }
+
+      async function loadAbout() {
+        try {
+          const data = await apiGet("/about");
+          const about = Array.isArray(data) ? data[0] : data;
+          document.getElementById("aboutTitle").value = about?.title || "";
+          document.getElementById("aboutP1").value = about?.description1 || "";
+          document.getElementById("aboutP2").value = about?.description2 || "";
+          document.getElementById("badgeNum").value = about?.years_excellence || "";
+          document.getElementById("badgeLbl").value = about?.badge_label || "Years of Excellence";
+          refreshCounters();
+          Object.keys(aboutRules).forEach((id) => clearFieldError(id));
+        } catch {
+          showToast("Could not load about data", "error");
+        }
+      }
+
+      document.getElementById("saveAboutBtn").addEventListener("click", async () => {
+        if (!validateAbout()) {
+          showToast("Periksa kembali isian form", "error");
+          return;
+        }
+        const btn = document.getElementById("saveAboutBtn");
+        btn.textContent = "Saving...";
+        btn.disabled = true;
+        try {
+          await apiPut("/about/1", {
+            title: document.getElementById("aboutTitle").value.trim(),
+            description1: document.getElementById("aboutP1").value.trim(),
+            description2: document.getElementById("aboutP2").value.trim(),
+            years_excellence: document.getElementById("badgeNum").value.trim(),
+            badge_label: document.getElementById("badgeLbl").value.trim(),
+          });
+          showToast("About section saved!");
+          Object.keys(aboutRules).forEach((id) => clearFieldError(id));
+        } catch (err) {
+          showToast("Failed to save: " + err.message, "error");
+        }
+        btn.textContent = "Save Changes";
+        btn.disabled = false;
+      });
+
+      document.getElementById("resetAboutBtn").addEventListener("click", loadAbout);
+
+      async function loadSkills() {
+        try {
+          skills = await apiGet("/about/skills");
+          renderPills();
+        } catch {
+          skills = [];
+          renderPills();
+        }
+      }
+
+      function renderPills() {
+        const wrap = document.getElementById("pillList");
+        if (!skills.length) {
+          wrap.innerHTML = '<span class="text-muted text-sm">Belum ada skill. Tambah skill di atas.</span>';
+          return;
+        }
+        wrap.innerHTML = skills
+          .map((s) => {
+            const name = s.skill_name || s.name;
+            const safeName = name.replace(/'/g, "\\'");
+            return (
+              '<div class="pill-tag">' +
+              name +
+              '<button onclick="editSkill(' +
+              s.id +
+              ", '" +
+              safeName +
+              '\')" title="Edit" style="font-size:0.75rem;margin-left:2px">&#9998;</button>' +
+              '<button onclick="confirmDelete(' +
+              s.id +
+              ", '" +
+              safeName +
+              '\')" title="Hapus">&#215;</button>' +
+              "</div>"
+            );
+          })
+          .join("");
+      }
+
+      document.getElementById("newSkillInput").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") document.getElementById("addSkillBtn").click();
+      });
+
+      document.getElementById("addSkillBtn").addEventListener("click", async () => {
+        const input = document.getElementById("newSkillInput");
+        const errEl = document.getElementById("newSkillError");
+        const val = input.value.trim();
+        if (!val) {
+          errEl.classList.add("show");
+          input.classList.add("invalid");
+          return;
+        }
+        errEl.classList.remove("show");
+        input.classList.remove("invalid");
+        try {
+          const newSkill = await apiPost("/about/skills", { skill_name: val });
+          skills.push(newSkill);
+          renderPills();
+          input.value = "";
+          closeModal("skillModal");
+          showToast("Skill berhasil ditambahkan!");
+        } catch {
+          showToast("Gagal menambahkan skill", "error");
+        }
+      });
+
+      window.editSkill = (id, name) => {
+        document.getElementById("editSkillId").value = id;
+        document.getElementById("editSkillInput").value = name;
+        document.getElementById("editSkillError").classList.remove("show");
+        openModal("editSkillModal");
+      };
+
+      document.getElementById("editSkillInput").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") document.getElementById("updateSkillBtn").click();
+      });
+
+      document.getElementById("updateSkillBtn").addEventListener("click", async () => {
+        const id = document.getElementById("editSkillId").value;
+        const input = document.getElementById("editSkillInput");
+        const errEl = document.getElementById("editSkillError");
+        const val = input.value.trim();
+        if (!val) {
+          errEl.classList.add("show");
+          return;
+        }
+        errEl.classList.remove("show");
+        try {
+          await apiPut("/about/skills/" + id, { skill_name: val });
+          skills = skills.map((s) => (s.id == id ? { ...s, skill_name: val, name: val } : s));
+          renderPills();
+          closeModal("editSkillModal");
+          showToast("Skill berhasil diupdate!");
+        } catch {
+          showToast("Gagal mengupdate skill", "error");
+        }
+      });
+
+      window.confirmDelete = (id, name) => {
+        pendingDeleteId = id;
+        document.getElementById("confirmMsg").textContent = 'Skill "' + name + '" akan dihapus permanen.';
+        document.getElementById("confirmOverlay").classList.add("show");
+      };
+
+      document.getElementById("confirmCancel").addEventListener("click", () => {
+        pendingDeleteId = null;
+        document.getElementById("confirmOverlay").classList.remove("show");
+      });
+
+      document.getElementById("confirmOk").addEventListener("click", async () => {
+        if (!pendingDeleteId) return;
+        document.getElementById("confirmOverlay").classList.remove("show");
+        try {
+          await apiDelete("/about/skills/" + pendingDeleteId);
+          skills = skills.filter((s) => s.id !== pendingDeleteId);
+          renderPills();
+          showToast("Skill berhasil dihapus");
+        } catch {
+          showToast("Gagal menghapus skill", "error");
+        }
+        pendingDeleteId = null;
+      });
+
+      initCounters();
+      loadAbout();
+      loadSkills();
+    </script>
+  </body>
+</html>
